@@ -1,0 +1,18 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Konfirmasi Hapus{% endblock %}
+{% block page_title %}Konfirmasi Hapus{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3" style="max-width:500px;">
+  <div class="card-body p-4 text-center">
+    <i class="bi bi-exclamation-triangle text-danger" style="font-size:3rem;"></i>
+    <h5 class="fw-bold mt-3">Hapus {{ type }}?</h5>
+    <p class="text-muted">Kamu yakin ingin menghapus <strong>{{ object }}</strong>? Tindakan ini tidak bisa dibatalkan.</p>
+    <form method="POST" class="d-flex gap-2 justify-content-center mt-4">
+      {% csrf_token %}
+      <button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Ya, Hapus</button>
+      <a href="javascript:history.back()" class="btn btn-outline-secondary">Batal</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

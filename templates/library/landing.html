@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Beranda — LibraryApp{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background: #0f172a; color: #e2e8f0; }
+  .stat-section { background: #1e293b; border-bottom: 1px solid #334155; }
+  .stat-number { color: #60a5fa; }
+  .stat-label { color: #94a3b8; }
+  .section-title { color: #f1f5f9; }
+  .book-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .book-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+  .book-card .card-body { background: #1e293b; }
+  .book-card .card-footer { background: #1e293b; border-top: 1px solid #334155; }
+  .book-title { color: #f1f5f9; font-size: .85rem; }
+  .book-author { color: #94a3b8; }
+
+  /* Banner Cards */
+  .banner-card {
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    height: 180px;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: transform .2s;
+  }
+  .banner-card:hover { transform: translateY(-4px); }
+  .banner-card .banner-cover {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 45%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .banner-card .banner-body { position: relative; z-index: 1; }
+  .banner-card h5 { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.2; }
+  .banner-card .btn-banner {
+    font-size: .75rem; padding: .3rem .9rem;
+    border-radius: 6px; font-weight: 600; margin-top: .5rem;
+  }
+  .banner-red   { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .banner-teal  { background: linear-gradient(135deg, #0d9488, #0f766e); }
+  .banner-blue  { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="py-5 text-white position-relative overflow-hidden"
+         style="background: linear-gradient(135deg,#0f172a,#1e3a8a);">
+  <div style="
+    position: absolute; inset: 0;
+    background-image: url('{% static 'pattern.jfif' %}');
+    background-size: 300px; background-repeat: repeat;
+    opacity: 0.50; mix-blend-mode: overlay;
+  "></div>
+  <div class="container py-4 text-center position-relative" style="z-index:1;">
+    <h1 class="display-4 fw-bold mb-3">Perpustakaan Digital</h1>
+    <p class="lead mb-4" style="color:#93c5fd;">Temukan ribuan buku pilihan yang bisa kamu baca kapan saja dan di mana saja.</p>
+    <a href="{% url 'katalog' %}" class="btn btn-primary btn-lg px-5">
+      <i class="bi bi-search me-2"></i>Jelajahi Katalog
+    </a>
+  </div>
+</section>
+
+<!-- Statistik -->
+<section class="py-5" style="background:#0f172a;">
+  <div class="container">
+    <div class="p-4 p-md-7 rounded-5"
+         style="background: linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e); border:2px solid #334155; box-shadow: 0 8px 32px rgba(0,0,0,.5);">
+      <div class="row text-center g-0">
+
+        <div class="col-4">
+          <h2 class="fw-bold mb-1"
+              style="background:linear-gradient(90deg,#60a5fa,#a78bfa,#f0abfc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:2.5rem;">
+            {{ total_books }}
+          </h2>
+          <small style="color:#94a3b8;">Total Buku</small>
+        </div>
+
+        <!-- Divider -->
+        <div class="col-auto d-none d-md-flex align-items-center">
+          <div style="width:1px; height:50px; background:#334155;"></div>
+        </div>
+
+        <div class="col-4">
+          <h2 class="fw-bold mb-1"
+              style="background:linear-gradient(90deg,#34d399,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:2.5rem;">
+            {{ total_category }}
+          </h2>
+          <small style="color:#94a3b8;">Kategori</small>
+        </div>
+
+        <!-- Divider -->
+        <div class="col-auto d-none d-md-flex align-items-center">
+          <div style="width:1px; height:50px; background:#334155;"></div>
+        </div>
+
+        <div class="col-3">
+          <h2 class="fw-bold mb-1"
+              style="background:linear-gradient(90deg,#f0abfc,#fb923c,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:2.5rem;">
+            {{ total_members }}
+          </h2>
+          <small style="color:#94a3b8;">Anggota</small>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Banner Section -->
+<section class="py-5" style="background:#0f172a;">
+  <div class="container">
+    <div class="row g-3">
+
+      <!-- Banner 1 - Buku Terbaru -->
+      <div class="col-md-4">
+        <div class="banner-card banner-red">
+          {% with featured_books|first as first_book %}
+          {% if first_book and first_book.cover_image %}
+            <img src="{{ first_book.cover_image.url }}" class="banner-cover" alt="">
+          {% endif %}
+          {% endwith %}
+          <div class="banner-body">
+            <h5>New<br>Release.</h5>
+            <a href="{% url 'katalog' %}" class="btn btn-light btn-banner">Lihat Sekarang</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner 2 - Koleksi Pilihan -->
+      <div class="col-md-4">
+        <div class="banner-card banner-teal">
+          {% with featured_books|slice:"1:2" as second_books %}
+          {% for b in second_books %}
+          {% if b.cover_image %}
+            <img src="{{ b.cover_image.url }}" class="banner-cover" alt="">
+          {% endif %}
+          {% endfor %}
+          {% endwith %}
+          <div class="banner-body">
+            <h5>Koleksi<br>Pilihan.</h5>
+            <a href="{% url 'katalog' %}" class="btn btn-light btn-banner">Jelajahi</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner 3 - Top Rated -->
+      <div class="col-md-4">
+        <div class="banner-card banner-blue">
+          {% with featured_books|slice:"2:3" as third_books %}
+          {% for b in third_books %}
+          {% if b.cover_image %}
+            <img src="{{ b.cover_image.url }}" class="banner-cover" alt="">
+          {% endif %}
+          {% endfor %}
+          {% endwith %}
+          <div class="banner-body">
+            <h5>Top<br>Rated.</h5>
+            <a href="{% url 'katalog' %}" class="btn btn-light btn-banner">Temukan</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Buku Terbaru -->
+<section class="py-4" style="background:#0f172a;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold mb-0 section-title">Buku Terbaru</h3>
+      <a href="{% url 'katalog' %}" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
+    </div>
+    {% if featured_books %}
+    <div class="row g-3">
+      {% for book in featured_books %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="book-card h-100">
+          {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" class="book-cover w-100" alt="{{ book.title }}"
+                 style="height:220px; object-fit:cover;">
+          {% else %}
+            <div class="d-flex align-items-center justify-content-center"
+                 style="height:220px; background:linear-gradient(135deg,#312e81,#4338ca);">
+              <i class="bi bi-book text-white" style="font-size:3rem;"></i>
+            </div>
+          {% endif %}
+          <div class="card-body p-2">
+            <h6 class="book-title fw-semibold mb-1">{{ book.title }}</h6>
+            <small class="book-author">{{ book.author }}</small>
+          </div>
+          <div class="card-footer p-2">
+            <a href="{% url 'detail_buku' book.pk %}" class="btn btn-primary btn-sm w-100">Detail</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5" style="color:#475569;">
+      <i class="bi bi-inbox display-4"></i>
+      <p class="mt-2">Belum ada buku. Tambahkan melalui dashboard admin.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

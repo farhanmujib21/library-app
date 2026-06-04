@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background: #0f172a; color: #e2e8f0; }
+  .breadcrumb-item a { color: #60a5fa; text-decoration: none; }
+  .breadcrumb-item.active { color: #94a3b8; }
+  .breadcrumb-item + .breadcrumb-item::before { color: #475569; }
+  .badge-category { background: #1d4ed8; color: #fff; }
+  .detail-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 2rem;
+  }
+  .related-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .2s;
+  }
+  .related-card:hover { transform: translateY(-4px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- Cover -->
+    <div class="col-md-3 text-center">
+      {% if book.cover_image %}
+        <img src="{{ book.cover_image.url }}" class="img-fluid rounded-3 shadow" alt="{{ book.title }}">
+      {% else %}
+        <div class="rounded-3 shadow d-flex align-items-center justify-content-center"
+             style="height:300px; background:linear-gradient(135deg,#312e81,#4338ca);">
+          <i class="bi bi-book text-white" style="font-size:5rem;"></i>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-9">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'landing' %}">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'katalog' %}">Katalog</a></li>
+          <li class="breadcrumb-item active">{{ book.title }}</li>
+        </ol>
+      </nav>
+
+      <div class="detail-card">
+        <h2 class="fw-bold mb-1" style="color:#f1f5f9;">{{ book.title }}</h2>
+        <p class="mb-3" style="color:#94a3b8;">oleh <strong style="color:#cbd5e1;">{{ book.author }}</strong></p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="badge fs-6 px-3 py-2" style="background:#1d4ed8;">
+            <i class="bi bi-tag me-1"></i>{{ book.category|default:"Tanpa Kategori" }}
+          </span>
+          <span class="badge fs-6 px-3 py-2 {% if book.is_available %}bg-success{% else %}bg-danger{% endif %}">
+            <i class="bi bi-circle-fill me-1"></i>
+            {% if book.is_available %}Tersedia{% else %}Tidak Tersedia{% endif %}
+          </span>
+          {% if book.published_year %}
+          <span class="badge fs-6 px-3 py-2" style="background:#334155; color:#cbd5e1;">
+            <i class="bi bi-calendar me-1"></i>{{ book.published_year }}
+          </span>
+          {% endif %}
+        </div>
+
+        <p style="color:#94a3b8;">
+          <i class="bi bi-stack me-2" style="color:#60a5fa;"></i>
+          Stok tersedia: <strong style="color:#e2e8f0;">{{ book.stock }} buku</strong>
+        </p>
+
+        {% if book.description %}
+        <hr style="border-color:#334155;">
+        <h5 class="fw-semibold mb-2" style="color:#f1f5f9;">Deskripsi</h5>
+        <p style="color:#94a3b8; line-height:1.8;">{{ book.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Buku Terkait -->
+  {% if related %}
+  <hr class="my-5" style="border-color:#1e293b;">
+  <h4 class="fw-bold mb-4" style="color:#f1f5f9;">📖 Buku Terkait</h4>
+  <div class="row g-3">
+    {% for rb in related %}
+    <div class="col-6 col-md-3">
+      <div class="related-card h-100">
+        {% if rb.cover_image %}
+          <img src="{{ rb.cover_image.url }}" class="w-100" alt="{{ rb.title }}"
+               style="height:200px; object-fit:cover;">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center"
+               style="height:200px; background:linear-gradient(135deg,#064e3b,#059669);">
+            <i class="bi bi-book text-white" style="font-size:2rem;"></i>
+          </div>
+        {% endif %}
+        <div class="p-2">
+          <h6 class="fw-semibold mb-0" style="font-size:.85rem; color:#f1f5f9;">{{ rb.title }}</h6>
+          <small style="color:#94a3b8;">{{ rb.author }}</small>
+        </div>
+        <div class="p-2 pt-0">
+          <a href="{% url 'detail_buku' rb.pk %}" class="btn btn-primary btn-sm w-100">Detail</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
